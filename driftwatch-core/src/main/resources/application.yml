@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: driftwatch-core
+  threads:
+    virtual:
+      enabled: true          # Java 21 virtual threads for request handling and scheduling
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/driftwatch}   # Spring Boot 4 property name
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/driftwatch} # Boot 3 name, kept for compatibility
+      auto-index-creation: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true   # no duplicate events on producer retries
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+driftwatch:
+  events-topic: driftwatch.events
+  poll-interval-ms: ${POLL_INTERVAL_MS:30000}
+  initial-delay-ms: 5000
+
+  webhook:
+    token: ${WEBHOOK_TOKEN:local-dev-token-change-me}
+
+  aws:
+    region: ap-south-1
+    endpoint: ${AWS_ENDPOINT:http://localhost:4566}   # LocalStack; set empty for real AWS
+
+  masking:
+    fingerprint-salt: ${FINGERPRINT_SALT:local-dev-salt-change-me}
+    entropy-threshold: 4.0
+    entropy-min-length: 20
+    sensitive-key-patterns:
+      - "*password*"
+      - "*secret*"
+      - "*token*"
+      - "*api-key*"
+      - "*apikey*"
+      - "*credential*"
+      - "*private-key*"
+
+  drift:
+    # Keys that legitimately differ per environment: mismatches are INFO, not WARN.
+    expected-to-differ:
+      - "*.url"
+      - "*.host"
+      - "*.endpoint"
+      - "server.port"
+      - "logging.level.*"
+    ignored-keys:
+      - "spring.application.name"
+      - "management.*"
+
+  # Local run (services on localhost). Docker uses application-docker.yml instead.
+  targets:
+    - { service: checkin-service,  environment: sit, source: ACTUATOR, url: "http://localhost:8081" }
+    - { service: checkin-service,  environment: uat, source: ACTUATOR, url: "http://localhost:8082" }
+    - { service: payments-service, environment: sit, source: SSM, ssm-path: "/driftwatch/payments-service/sit" }
+    - { service: payments-service, environment: uat, source: SSM, ssm-path: "/driftwatch/payments-service/uat" }

@@ -1,0 +1,11 @@
+db:
+  url: jdbc:postgresql://sit-db.internal:5432/checkin
+  username: checkin_app
+  password: sit-Pa55w0rd!
+
+loyalty:
+  api-key: sk_sit_4fZ9qL2mX8vR1tK7pB3nW6yH
+
+feature:
+  flags:
+    mobile-boarding-pass: true   # only enabled in SIT: someone forgot to add it to UAT

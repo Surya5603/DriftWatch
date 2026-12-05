@@ -1,0 +1,22 @@
+# Same pipeline for GitLab (learning goal: GitLab CI). GitHub uses .github/workflows/ci.yml.
+stages: [test]
+
+backend:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
+  cache:
+    paths: [.m2/]
+  script:
+    - mvn -B verify
+
+ui:
+  stage: test
+  image: node:22-alpine
+  cache:
+    paths: [driftwatch-ui/node_modules/]
+  script:
+    - cd driftwatch-ui
+    - npm ci
+    - npm run build

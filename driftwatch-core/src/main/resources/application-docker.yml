@@ -1,0 +1,18 @@
+# Active inside docker compose (SPRING_PROFILES_ACTIVE=docker): container hostnames instead of localhost.
+spring:
+  mongodb:
+    uri: mongodb://mongo:27017/driftwatch
+  data:
+    mongodb:
+      uri: mongodb://mongo:27017/driftwatch
+  kafka:
+    bootstrap-servers: kafka:9092
+
+driftwatch:
+  aws:
+    endpoint: http://localstack:4566
+  targets:
+    - { service: checkin-service,  environment: sit, source: ACTUATOR, url: "http://checkin-sit:8081" }
+    - { service: checkin-service,  environment: uat, source: ACTUATOR, url: "http://checkin-uat:8081" }
+    - { service: payments-service, environment: sit, source: SSM, ssm-path: "/driftwatch/payments-service/sit" }
+    - { service: payments-service, environment: uat, source: SSM, ssm-path: "/driftwatch/payments-service/uat" }

@@ -1,0 +1,18 @@
+# Intentional drift vs SIT, so the demo has something to find:
+#  - payments.timeout-ms lowered to 1500       -> VALUE_MISMATCH (WARN)
+#  - feature.flags.mobile-boarding-pass absent -> MISSING (HIGH)
+#  - payments.retry.max-attempts changed to 1  -> VALUE_MISMATCH (WARN)
+#  - db.password identical to SIT              -> SHARED_SECRET (WARN)
+#  - db.url differs                            -> expected, INFO
+db:
+  url: jdbc:postgresql://uat-db.internal:5432/checkin
+  username: checkin_app
+  password: sit-Pa55w0rd!
+
+loyalty:
+  api-key: sk_uat_8hT2wQ5nB1xM7kL4vR9pZ3cJ
+
+payments:
+  timeout-ms: 1500
+  retry:
+    max-attempts: 1

@@ -1,0 +1,32 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: checkin-service
+
+# DEMO ONLY: exposes /actuator/env with real values so DriftWatch can read them.
+# In a real system this sits on an internal management port behind network policy.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,env
+  endpoint:
+    env:
+      show-values: always
+
+checkin:
+  window-hours: 48
+  seat-map:
+    provider: sabre
+    cache-ttl-seconds: 300
+
+payments:
+  timeout-ms: 3000
+  retry:
+    max-attempts: 3
+
+feature:
+  flags:
+    upsell-extra-baggage: true
